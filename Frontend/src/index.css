@@ -1,0 +1,133 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-slate-950 text-slate-50 font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-200;
+    background-image: 
+      radial-gradient(at 0% 0%, rgba(16, 185, 129, 0.08) 0px, transparent 50%),
+      radial-gradient(at 100% 0%, rgba(14, 165, 233, 0.08) 0px, transparent 50%);
+    background-attachment: fixed;
+  }
+
+  * {
+    @apply border-slate-800;
+  }
+}
+
+@layer components {
+  /* Elevated Glassmorphic Cards */
+  .card {
+    @apply bg-slate-900/70 backdrop-blur-md rounded-2xl border border-slate-800/80 p-5 
+           shadow-xl shadow-black/20 transition-all duration-300;
+  }
+
+  .card-hover {
+    @apply card hover:border-slate-700/80 hover:bg-slate-900/90 hover:-translate-y-0.5 
+           hover:shadow-emerald-950/20;
+  }
+
+  /* Tactile Gradient & Glow Buttons */
+  .btn-primary {
+    @apply relative inline-flex items-center justify-center gap-2
+           bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400
+           text-slate-950 font-semibold px-4 py-2.5 rounded-xl
+           shadow-lg shadow-emerald-500/20 hover:shadow-emerald-500/30
+           active:scale-[0.98] transition-all duration-200
+           disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2
+           bg-slate-800/80 hover:bg-slate-700/80 text-slate-200 font-medium
+           border border-slate-700/60 hover:border-slate-600
+           px-4 py-2.5 rounded-xl active:scale-[0.98] transition-all duration-200;
+  }
+
+  .btn-sky {
+    @apply inline-flex items-center justify-center gap-2
+           bg-gradient-to-r from-sky-500 to-blue-500 hover:from-sky-400 hover:to-blue-400
+           text-slate-950 font-semibold px-4 py-2.5 rounded-xl
+           shadow-lg shadow-sky-500/20 hover:shadow-sky-500/30
+           active:scale-[0.98] transition-all duration-200;
+  }
+
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-1.5
+           bg-red-500/10 hover:bg-red-500/20 text-red-400 hover:text-red-300
+           border border-red-500/20 hover:border-red-500/40
+           font-medium px-3 py-1.5 rounded-xl active:scale-[0.98] transition-all duration-200 text-sm;
+  }
+
+  /* Modern Inputs */
+  .input {
+    @apply bg-slate-900/90 border border-slate-700/80 text-white placeholder-slate-500
+           rounded-xl px-3.5 py-2.5 w-full text-sm transition-all duration-200
+           focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500;
+  }
+
+  .label {
+    @apply text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5 block;
+  }
+
+  /* Status Badges with Subtle Borders */
+  .badge-green {
+    @apply inline-flex items-center gap-1.5 bg-emerald-500/10 text-emerald-400
+           border border-emerald-500/20 text-xs font-medium px-2.5 py-0.5 rounded-full;
+  }
+
+  .badge-sky {
+    @apply inline-flex items-center gap-1.5 bg-sky-500/10 text-sky-400
+           border border-sky-500/20 text-xs font-medium px-2.5 py-0.5 rounded-full;
+  }
+
+  .badge-yellow {
+    @apply inline-flex items-center gap-1.5 bg-amber-500/10 text-amber-400
+           border border-amber-500/20 text-xs font-medium px-2.5 py-0.5 rounded-full;
+  }
+
+  .badge-red {
+    @apply inline-flex items-center gap-1.5 bg-red-500/10 text-red-400
+           border border-red-500/20 text-xs font-medium px-2.5 py-0.5 rounded-full;
+  }
+
+  /* Navigation Links */
+  .nav-link {
+    @apply flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-400
+           hover:text-slate-100 hover:bg-slate-800/60 transition-all duration-200 text-sm font-medium;
+  }
+
+  .nav-link.active {
+    @apply text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 shadow-sm;
+  }
+}
+
+/* Custom Sleek Scrollbar */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+/* Smooth SVG Progress Ring */
+.ring-progress {
+  transform: rotate(-90deg);
+  transform-origin: 50% 50%;
+  transition: stroke-dashoffset 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Subtle Page Entrance Animation */
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-page-enter {
+  animation: fadeSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}

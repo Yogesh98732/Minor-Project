@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>FitSync – Fitness Dashboard</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+  body { font-family: 'Inter', sans-serif; }
+  ::-webkit-scrollbar { width:5px; height:5px; }
+  ::-webkit-scrollbar-track { background:#1e293b; }
+  ::-webkit-scrollbar-thumb { background:#475569; border-radius:3px; }
+
+  .ring-wrap { position:relative; display:inline-flex; align-items:center; justify-content:center; }
+  .ring-wrap svg { transform:rotate(-90deg); }
+
+  .nav-link { display:flex; align-items:center; gap:10px; padding:9px 12px; border-radius:8px;
+    color:#94a3b8; font-size:.875rem; font-weight:500; cursor:pointer; transition:all .15s; }
+  .nav-link:hover, .nav-link.active { background:#334155; color:#fff; }
+  .nav-link.active { color:#10b981; }
+
+  .card { background:#1e293b; border:1px solid #334155; border-radius:14px; padding:20px; }
+
+  .pill { display:inline-flex; align-items:center; gap:5px; padding:3px 10px;
+    border-radius:999px; font-size:.72rem; font-weight:600; }
+  .pill-green  { background:rgba(16,185,129,.15); color:#34d399; }
+  .pill-sky    { background:rgba(14,165,233,.15);  color:#38bdf8; }
+  .pill-yellow { background:rgba(234,179,8,.15);   color:#fde047; }
+  .pill-red    { background:rgba(239,68,68,.15);   color:#f87171; }
+  .pill-purple { background:rgba(168,85,247,.15);  color:#c084fc; }
+
+  .btn-primary { background:#10b981; color:#fff; padding:8px 18px; border-radius:8px;
+    font-size:.875rem; font-weight:600; border:none; cursor:pointer; transition:all .15s; }
+  .btn-primary:hover { background:#059669; }
+  .btn-sky { background:#0ea5e9; color:#fff; padding:8px 18px; border-radius:8px;
+    font-size:.875rem; font-weight:600; border:none; cursor:pointer; transition:all .15s; }
+  .btn-sky:hover { background:#0284c7; }
+  .btn-ghost { background:#334155; color:#cbd5e1; padding:7px 14px; border-radius:8px;
+    font-size:.82rem; font-weight:500; border:none; cursor:pointer; transition:all .15s; }
+  .btn-ghost:hover { background:#475569; color:#fff; }
+
+  .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,.65);
+    backdrop-filter:blur(4px); z-index:50; display:flex; align-items:center;
+    justify-content:center; padding:1rem; }
+  .modal { background:#1e293b; border:1px solid #334155; border-radius:16px;
+    width:100%; max-width:480px; max-height:90vh; overflow-y:auto; }
+  .input { background:#0f172a; border:1px solid #334155; color:#e2e8f0;
+    padding:8px 12px; border-radius:8px; width:100%; font-size:.875rem;
+    outline:none; transition:border-color .15s; }
+  .input:focus { border-color:#10b981; }
+  label.lbl { display:block; font-size:.8rem; font-weight:500; color:#94a3b8; margin-bottom:4px; }
+
+  .tab-btn { padding:6px 16px; border-radius:999px; font-size:.82rem; font-weight:600;
+    border:none; cursor:pointer; transition:all .15s; }
+  .tab-btn.active { background:#10b981; color:#fff; }
+  .tab-btn:not(.active) { background:#334155; color:#94a3b8; }
+  .tab-btn:not(.active):hover { background:#475569; color:#fff; }
+
+  .timeline-line { position:absolute; left:16px; top:0; bottom:0; width:2px;
+    background:linear-gradient(to bottom,#10b981,#0ea5e9,transparent); }
+
+  @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+  .fade-in { animation:fadeIn .3s ease; }
+
+  @keyframes countUp { from{opacity:0} to{opacity:1} }
+
+  .progress-bar-track { background:#0f172a; border-radius:999px; height:8px; overflow:hidden; }
+  .progress-bar-fill  { height:100%; border-radius:999px; transition:width .6s ease; }
+
+  .mobile-nav { display:none; }
+  @media(max-width:768px) {
+    .sidebar { display:none!important; }
+    .mobile-nav { display:flex!important; }
+    .main-pad { padding-bottom:80px!important; }
+  }
+</style>
+</head>
+<body class="bg-slate-900 text-white min-h-screen">
+
+<!-- ═══════════ APP SHELL ═══════════ -->
+<div class="flex min-h-screen">
+
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar w-56 bg-slate-800 border-r border-slate-700 fixed h-full z-10 flex flex-col p-4">
+    <div class="flex items-center gap-2 mb-8 px-1">
+      <div class="w-8 h-8 bg-emerald-500 rounded-lg flex items-center justify-center text-sm">⚡</div>
+      <span class="font-bold text-lg">FitSync</span>
+    </div>
+    <nav class="flex-1 space-y-1" id="sideNav">
+      <div class="nav-link active" onclick="showPage('dashboard')">🏠 Dashboard</div>
+      <div class="nav-link" onclick="showPage('activity')">📊 Activity</div>
+      <div class="nav-link" onclick="showPage('plans')">🏋️ Plans</div>
+      <div class="nav-link" onclick="showPage('schedule')">📅 Schedule</div>
+    </nav>
+    <div class="border-t border-slate-700 pt-4">
+      <div class="flex items-center gap-3 px-2 mb-3">
+        <div class="w-8 h-8 rounded-full bg-emerald-500/20 flex items-center justify-center text-emerald-400 font-bold text-sm">A</div>
+        <div>
+          <p class="text-sm font-medium">Alex Demo</p>
+          <p class="text-xs text-slate-500">demo@fitsync.app</p>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── Main ── -->
+  <div class="flex-1 md:ml-56 flex flex-col main-pad">
+
+    <!-- Mobile header -->
+    <header class="md:hidden sticky top-0 z-10 bg-slate-800 border-b border-slate-700 px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <div class="w-7 h-7 bg-emerald-500 rounded-lg flex items-center justify-center text-xs">⚡</div>
+        <span class="font-bold">FitSync</span>
+      </div>
+      <span class="text-sm text-slate-400">Hey, Alex 👋</span>
+    </header>
+
+    <main class="flex-1 p-4 md:p-6 overflow-auto">
+
+      <!-- ════ DASHBOARD PAGE ════ -->
+      <div id="page-dashboard" class="fade-in">
+        <div class="mb-6">
+          <h1 class="text-2xl font-bold" id="greetingText">Good morning, Alex 👋</h1>
+          <p class="text-slate-400 text-sm mt-1" id="dateText"></p>
+        </div>
+
+        <!-- Goal Rings -->
+        <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3">Daily Goals</p>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6" id="goalRings"></div>
+
+        <!-- Today's Workout -->
+        <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3">Today's Workout</p>
+        <div class="card mb-6">
+          <div class="flex items-start justify-between gap-4 flex-wrap">
+            <div>
+              <span class="pill pill-sky mb-2">📅 Scheduled</span>
+              <h3 class="font-bold text-lg mt-1">3-Day Full Body</h3>
+              <p class="text-slate-400 text-sm">Balanced full-body strength program, 3 days/week</p>
+              <div class="flex gap-4 mt-3 text-sm text-slate-400">
+                <span>🏋️ 6 exercises</span>
+                <span>⏱ ~50 min</span>
+                <span>🔥 ~280 kcal</span>
+              </div>
+            </div>
+            <button class="btn-primary" onclick="startWorkout()">▶ Start &amp; Log Workout</button>
+          </div>
+        </div>
+
+        <!-- Quick Stats -->
+        <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3">Today at a Glance</p>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6" id="quickStats"></div>
+
+        <!-- Mini Weekly Chart -->
+        <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3">This Week</p>
+        <div class="card">
+          <canvas id="miniWeekChart" height="90"></canvas>
+        </div>
+      </div>
+
+      <!-- ════ ACTIVITY PAGE ════ -->
+      <div id="page-activity" class="fade-in hidden">
+        <div class="flex items-center justify-between mb-6 flex-wrap gap-3">
+          <h1 class="text-2xl font-bold">Activity Tracker</h1>
+          <button class="btn-primary" onclick="openLogModal()">+ Log Activity</button>
+        </div>
+
+        <!-- Weekly Chart -->
+        <div class="card mb-6">
+          <h2 class="font-semibold mb-4">Weekly Active Minutes</h2>
+          <canvas id="weeklyChart" height="130"></canvas>
+        </div>
+
+        <!-- Filter chips -->
+        <div class="flex flex-wrap gap-2 mb-4" id="activityFilters"></div>
+
+        <!-- Activity list -->
+        <div id="activityList" class="space-y-3"></div>
+      </div>
+
+      <!-- ════ PLANS PAGE ════ -->
+      <div id="page-plans" class="fade-in hidden">
+        <div class="flex items-center justify-between mb-6 flex-wrap gap-3">
+          <h1 class="text-2xl font-bold">Workout Plans</h1>
+          <button class="btn-primary" onclick="openNewPlanModal()">+ New Plan</button>
+        </div>
+
+        <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3">Starter Templates</p>
+        <div id="plansList" class="space-y-3 mb-6"></div>
+      </div>
+
+      <!-- ════ SCHEDULE PAGE ════ -->
+      <div id="page-schedule" class="fade-in hidden">
+        <div class="flex items-center justify-between mb-6 flex-wrap gap-3">
+          <h1 class="text-2xl font-bold">Weekly Schedule</h1>
+          <div class="flex gap-2">
+            <button class="btn-ghost" onclick="changeWeek(-1)">← Prev</button>
+            <button class="btn-ghost" id="thisWeekBtn" onclick="changeWeek(0)">This Week</button>
+            <button class="btn-ghost" onclick="changeWeek(1)">Next →</button>
+          </div>
+        </div>
+        <p class="text-sm text-slate-400 mb-4" id="weekLabel"></p>
+        <div class="grid grid-cols-7 gap-2" id="scheduleGrid"></div>
+        <div class="flex flex-wrap gap-4 mt-4 text-xs text-slate-500">
+          <span>🔵 Upcoming</span><span>🟢 Completed</span><span>🔴 Missed</span>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Mobile bottom nav -->
+  <nav class="mobile-nav fixed bottom-0 left-0 right-0 bg-slate-800 border-t border-slate-700 z-20">
+    <div class="flex">
+      <button class="flex-1 flex flex-col items-center py-2.5 text-xs text-emerald-400" onclick="showPage('dashboard')">🏠<span class="mt-0.5">Home</span></button>
+      <button class="flex-1 flex flex-col items-center py-2.5 text-xs text-slate-500" onclick="showPage('activity')">📊<span class="mt-0.5">Activity</span></button>
+      <button class="flex-1 flex flex-col items-center py-2.5 text-xs text-slate-500" onclick="showPage('plans')">🏋️<span class="mt-0.5">Plans</span></button>
+      <button class="flex-1 flex flex-col items-center py-2.5 text-xs text-slate-500" onclick="showPage('schedule')">📅<span class="mt-0.5">Schedule</span></button>
+    </div>
+  </nav>
+</div>
+
+<!-- ═══ LOG ACTIVITY MODAL ═══ -->
+<div id="logModal" class="modal-overlay hidden">
+  <div class="modal p-6">
+    <div class="flex items-center justify-between mb-5">
+      <h3 class="font-bold text-lg">Log Activity</h3>
+      <button onclick="closeModal('logModal')" class="text-slate-400 hover:text-white text-xl">✕</button>
+    </div>
+    <div class="space-y-4">
+      <div>
+        <label class="lbl">Activity Type</label>
+        <select class="input" id="logType" onchange="autoCalc()">
+          <option>Running</option><option>Cycling</option><option>HIIT</option>
+          <option>Strength Training</option><option>Yoga</option><option>Walking</option>
+        </select>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="lbl">Duration (min)</label>
+          <input type="number" class="input" id="logDuration" value="30" oninput="autoCalc()"/>
+        </div>
+        <div>
+          <label class="lbl">Intensity</label>
+          <select class="input" id="logIntensity" onchange="autoCalc()">
+            <option>Low</option><option selected>Medium</option><option>High</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label class="lbl">Calories Burned (auto-estimated)</label>
+        <input type="number" class="input" id="logCalories" value="250"/>
+      </div>
+      <div>
+        <label class="lbl">Notes (optional)</label>
+        <textarea class="input" rows="2" id="logNotes" placeholder="How did it feel?"></textarea>
+      </div>
+    </div>
+    <div class="flex gap-3 mt-5">
+      <button class="btn-ghost flex-1" onclick="closeModal('logModal')">Cancel</button>
+      <button class="btn-primary flex-1" onclick="saveActivity()">✓ Log Activity</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ NEW PLAN MODAL ═══ -->
+<div id="planModal" class="modal-overlay hidden">
+  <div class="modal p-6" style="max-width:520px">
+    <div class="flex items-center justify-between mb-5">
+      <h3 class="font-bold text-lg">Create Workout Plan</h3>
+      <button onclick="closeModal('planModal')" class="text-slate-400 hover:text-white text-xl">✕</button>
+    </div>
+    <div class="space-y-4">
+      <div>
+        <label class="lbl">Plan Name</label>
+        <input class="input" id="planName" placeholder="e.g. Push Day, 5K Prep…"/>
+      </div>
+      <div>
+        <label class="lbl">Description</label>
+        <input class="input" id="planDesc" placeholder="Brief description"/>
+      </div>
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <label class="lbl mb-0">Exercises</label>
+          <button class="text-emerald-400 hover:text-emerald-300 text-sm" onclick="addExerciseRow()">+ Add</button>
+        </div>
+        <div id="exerciseRows" class="space-y-2"></div>
+      </div>
+    </div>
+    <div class="flex gap-3 mt-5">
+      <button class="btn-ghost flex-1" onclick="closeModal('planModal')">Cancel</button>
+      <button class="btn-primary flex-1" onclick="savePlan()">✓ Save Plan</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PLAN DETAIL MODAL ═══ -->
+<div id="planDetailModal" class="modal-overlay hidden">
+  <div class="modal p-6">
+    <div class="flex items-center justify-between mb-4">
+      <h3 class="font-bold text-lg" id="planDetailName"></h3>
+      <button onclick="closeModal('planDetailModal')" class="text-slate-400 hover:text-white text-xl">✕</button>
+    </div>
+    <div id="planDetailExercises" class="space-y-2 mb-5"></div>
+    <div class="flex gap-3">
+      <button class="btn-ghost flex-1" onclick="closeModal('planDetailModal')">Close</button>
+      <button class="btn-sky flex-1" onclick="clonePlan()">📋 Clone Plan</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TOAST ═══ -->
+<div id="toast" class="fixed bottom-24 md:bottom-6 right-6 z-50 hidden">
+  <div class="bg-emerald-600 text-white px-5 py-3 rounded-xl shadow-2xl font-medium text-sm flex items-center gap-2">
+    <span id="toastMsg"></span>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════ */
+const MET = { Running:9.8, Cycling:7.5, HIIT:8.0, 'Strength Training':5.0, Yoga:2.5, Walking:3.5 };
+const MULT = { Low:.8, Medium:1.0, High:1.25 };
+const EMOJI = { Running:'🏃', Cycling:'🚴', HIIT:'🔥','Strength Training':'🏋️', Yoga:'🧘', Walking:'🚶' };
+
+const state = {
+  page: 'dashboard',
+  weekOffset: 0,
+  filterType: 'All',
+  expandedPlan: null,
+  detailPlanId: null,
+
+  goals: {
+    active_minutes:0, active_target:60,
+    calories:0,       calories_target:500,
+    water_glasses:0,  water_target:8,
+    steps:0,          steps_target:10000,
+  },
+
+  weekly: [
+    {day:'Mon',minutes:35,calories:350},{day:'Tue',minutes:50,calories:280},
+    {day:'Wed',minutes:45,calories:310},{day:'Thu',minutes:25,calories:320},
+    {day:'Fri',minutes:40,calories:120},{day:'Sat',minutes:55,calories:180},
+    {day:'Sun',minutes:60,calories:380},
+  ],
+
+  activities: [
+    {id:1,type:'Strength Training',duration:60,intensity:'High',  calories:380,notes:'Beat my PR!',        date:'Today'},
+    {id:2,type:'Walking',          duration:55,intensity:'Low',   calories:180,notes:'Evening walk',       date:'Yesterday'},
+    {id:3,type:'Yoga',             duration:40,intensity:'Low',   calories:120,notes:'Recovery session',   date:'2 days ago'},
+    {id:4,type:'HIIT',             duration:25,intensity:'High',  calories:320,notes:'Morning session',    date:'3 days ago'},
+    {id:5,type:'Cycling',          duration:45,intensity:'Medium',calories:310,notes:'Great ride',         date:'4 days ago'},
+    {id:6,type:'Strength Training',duration:50,intensity:'Medium',calories:280,notes:'Solid session',      date:'5 days ago'},
+    {id:7,type:'Running',          duration:35,intensity:'High',  calories:350,notes:'Felt strong today!', date:'6 days ago'},
+  ],
+
+  plans: [
+    { id:1, name:'3-Day Full Body', desc:'Balanced full-body strength program, 3 days/week', template:true,
+      exercises:[
+        {name:'Barbell Squat',       sets:4, reps:'8',   rest:'90s'},
+        {name:'Bench Press',          sets:4, reps:'8',   rest:'90s'},
+        {name:'Bent-Over Row',        sets:3, reps:'10',  rest:'60s'},
+        {name:'Overhead Press',       sets:3, reps:'10',  rest:'60s'},
+        {name:'Romanian Deadlift',    sets:3, reps:'12',  rest:'60s'},
+        {name:'Plank',                sets:3, reps:'45s', rest:'30s'},
+      ]},
+    { id:2, name:'5K Run Prep', desc:'4-week running plan to build your 5K base', template:true,
+      exercises:[
+        {name:'Easy Warm-up Jog',     sets:1, reps:'10 min', rest:'60s'},
+        {name:'Interval Sprint 400m', sets:6, reps:'400m',   rest:'90s'},
+        {name:'Tempo Run',            sets:1, reps:'20 min', rest:'2 min'},
+        {name:'Cool-down Walk',       sets:1, reps:'5 min',  rest:'—'},
+      ]},
+    { id:3, name:'Push / Pull / Legs', desc:'Classic PPL split for hypertrophy', template:true,
+      exercises:[
+        {name:'Push: Incline DB Press', sets:4, reps:'10', rest:'90s'},
+        {name:'Push: Lateral Raises',   sets:3, reps:'15', rest:'45s'},
+        {name:'Pull: Pull-ups',         sets:4, reps:'8',  rest:'90s'},
+        {name:'Pull: Cable Row',        sets:3, reps:'12', rest:'60s'},
+        {name:'Legs: Leg Press',        sets:4, reps:'12', rest:'90s'},
+        {name:'Legs: Romanian Deadlift',sets:3, reps:'10', rest:'60s'},
+        {name:'Legs: Calf Raises',      sets:4, reps:'20', rest:'30s'},
+      ]},
+  ],
+
+  schedule: {
+    Mon:{plan:'3-Day Full Body', status:'completed'},
+    Tue:{plan:'5K Run Prep',     status:'completed'},
+    Wed:{plan:'3-Day Full Body', status:'missed'},
+    Thu:{plan:'5K Run Prep',     status:'upcoming'},
+    Fri:{plan:'3-Day Full Body', status:'upcoming'},
+    Sat:{plan:'PPL',             status:'upcoming'},
+    Sun:{plan:null,              status:null},
+  },
+};
+
+// Set today's goals from activity history
+state.goals.active_minutes = 60;
+state.goals.calories        = 380;
+state.goals.water_glasses   = 7;
+state.goals.steps           = 8420;
+
+/* ═══════════════════════════════════════════
+   NAVIGATION
+═══════════════════════════════════════════ */
+function showPage(name) {
+  state.page = name;
+  ['dashboard','activity','plans','schedule'].forEach(p => {
+    document.getElementById('page-'+p).classList.toggle('hidden', p !== name);
+    document.getElementById('page-'+p).classList.toggle('fade-in', p === name);
+  });
+  document.querySelectorAll('.nav-link').forEach((el,i) => {
+    const pages = ['dashboard','activity','plans','schedule'];
+    el.classList.toggle('active', pages[i] === name);
+  });
+  if (name === 'activity')  renderActivity();
+  if (name === 'plans')     renderPlans();
+  if (name === 'schedule')  renderSchedule();
+}
+
+/* ═══════════════════════════════════════════
+   GOAL RINGS
+═══════════════════════════════════════════ */
+function renderGoalRings() {
+  const G = state.goals;
+  const defs = [
+    {key:'active_minutes',tkey:'active_target',   label:'Active Min', unit:'min',   icon:'⚡', color:'#10b981'},
+    {key:'calories',      tkey:'calories_target',  label:'Calories',   unit:'kcal',  icon:'🔥', color:'#f59e0b'},
+    {key:'water_glasses', tkey:'water_target',     label:'Water',      unit:'gl',    icon:'💧', color:'#0ea5e9'},
+    {key:'steps',         tkey:'steps_target',     label:'Steps',      unit:'steps', icon:'👟', color:'#a855f7'},
+  ];
+  const inc = {active_minutes:15,calories:50,water_glasses:1,steps:500};
+
+  document.getElementById('goalRings').innerHTML = defs.map(d => {
+    const pct  = Math.min(1, G[d.key] / (G[d.tkey]||1));
+    const r    = 32, circ = 2*Math.PI*r;
+    const off  = circ*(1-pct);
+    return `
+    <div class="card text-center py-4">
+      <div class="inline-flex items-center justify-center relative mb-2">
+        <svg width="80" height="80" viewBox="0 0 80 80" style="transform:rotate(-90deg)">
+          <circle cx="40" cy="40" r="${r}" fill="none" stroke="#1e3a2f" stroke-width="8"/>
+          <circle cx="40" cy="40" r="${r}" fill="none" stroke="${d.color}" stroke-width="8"
+            stroke-dasharray="${circ}" stroke-dashoffset="${off}"
+            stroke-linecap="round" style="transition:stroke-dashoffset .6s ease"/>
+        </svg>
+        <div class="absolute flex flex-col items-center">
+          <span class="text-base">${d.icon}</span>
+          <span class="text-xs font-bold" style="color:${d.color}">${Math.round(pct*100)}%</span>
+        </div>
+      </div>
+      <p class="text-xs text-slate-400">${d.label}</p>
+      <p class="font-bold text-sm" style="color:${d.color}">${G[d.key].toLocaleString()}<span class="text-slate-500 font-normal">/${G[d.tkey]} ${d.unit}</span></p>
+      <div class="flex justify-center gap-2 mt-2">
+        <button onclick="bumpGoal('${d.key}',-${inc[d.key]})"
+          class="w-7 h-7 rounded-full bg-slate-700 hover:bg-slate-600 text-slate-300 text-xs flex items-center justify-center transition-colors">−</button>
+        <button onclick="bumpGoal('${d.key}',${inc[d.key]})"
+          class="w-7 h-7 rounded-full text-xs flex items-center justify-center transition-colors"
+          style="background:rgba(16,185,129,.2);color:#10b981">+</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function bumpGoal(key, delta) {
+  state.goals[key] = Math.max(0, (state.goals[key]||0) + delta);
+  renderGoalRings();
+  renderQuickStats();
+  toast('Goal updated!');
+}
+
+function renderQuickStats() {
+  const G = state.goals;
+  const defs = [
+    {key:'active_minutes',tkey:'active_target',  icon:'⚡',label:'Active Min',unit:'min'},
+    {key:'calories',      tkey:'calories_target', icon:'🔥',label:'Calories', unit:'kcal'},
+    {key:'water_glasses', tkey:'water_target',    icon:'💧',label:'Water',    unit:'gl'},
+    {key:'steps',         tkey:'steps_target',    icon:'👟',label:'Steps',    unit:'steps'},
+  ];
+  document.getElementById('quickStats').innerHTML = defs.map(d => {
+    const done = G[d.key] >= G[d.tkey];
+    return `
+    <div class="card text-center py-3">
+      <div class="text-2xl mb-1">${d.icon}</div>
+      <div class="text-xl font-bold ${done?'text-emerald-400':'text-white'}">${G[d.key].toLocaleString()}</div>
+      <div class="text-xs text-slate-500">/ ${G[d.tkey].toLocaleString()} ${d.unit}</div>
+      ${done?'<div class="text-xs text-emerald-400 mt-1">✓ Goal met!</div>':''}
+    </div>`;
+  }).join('');
+}
+
+/* ═══════════════════════════════════════════
+   MINI CHART (dashboard)
+═══════════════════════════════════════════ */
+let miniChart, weeklyChart;
+
+function renderMiniChart() {
+  const ctx = document.getElementById('miniWeekChart').getContext('2d');
+  if (miniChart) miniChart.destroy();
+  miniChart = new Chart(ctx, {
+    type:'bar',
+    data:{
+      labels: state.weekly.map(w=>w.day),
+      datasets:[{
+        data: state.weekly.map(w=>w.minutes),
+        backgroundColor: state.weekly.map((_,i)=> i===6 ? '#10b981' : '#334155'),
+        borderRadius:6,
+      }]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:v=>`${v.raw} min`}}},
+      scales:{
+        x:{grid:{display:false},ticks:{color:'#94a3b8',font:{size:11}}},
+        y:{grid:{color:'#1e293b'},ticks:{color:'#94a3b8',font:{size:11}}},
+      }
+    }
+  });
+}
+
+function renderWeeklyChart() {
+  const ctx = document.getElementById('weeklyChart').getContext('2d');
+  if (weeklyChart) weeklyChart.destroy();
+  weeklyChart = new Chart(ctx, {
+    type:'bar',
+    data:{
+      labels: state.weekly.map(w=>w.day),
+      datasets:[{
+        label:'Active Minutes',
+        data: state.weekly.map(w=>w.minutes),
+        backgroundColor: state.weekly.map((_,i)=> i===6?'#10b981':'#334155'),
+        borderRadius:7,
+      }]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:v=>`${v.raw} min`}}},
+      scales:{
+        x:{grid:{display:false},ticks:{color:'#94a3b8'}},
+        y:{grid:{color:'#1e293b'},ticks:{color:'#94a3b8'}},
+      }
+    }
+  });
+}
+
+/* ═══════════════════════════════════════════
+   ACTIVITY PAGE
+═══════════════════════════════════════════ */
+function renderActivity() {
+  setTimeout(renderWeeklyChart, 50);
+
+  // Filter chips
+  const types = ['All','Running','Cycling','HIIT','Strength Training','Yoga','Walking'];
+  document.getElementById('activityFilters').innerHTML = types.map(t=>`
+    <button onclick="setFilter('${t}')"
+      class="tab-btn ${state.filterType===t?'active':''}">${t!=='All'?EMOJI[t]+' ':''} ${t}</button>
+  `).join('');
+
+  // List
+  const list = state.filterType==='All' ? state.activities
+    : state.activities.filter(a=>a.type===state.filterType);
+
+  document.getElementById('activityList').innerHTML = list.length===0
+    ? `<div class="card text-center py-10 text-slate-500">No activities yet. Click <strong class="text-slate-300">Log Activity</strong>!</div>`
+    : list.map(a=>`
+    <div class="card flex items-center gap-4">
+      <div class="text-3xl w-12 text-center">${EMOJI[a.type]||'🏃'}</div>
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="font-semibold">${a.type}</span>
+          <span class="pill ${a.intensity==='High'?'pill-red':a.intensity==='Medium'?'pill-yellow':'pill-green'}">${a.intensity}</span>
+        </div>
+        <div class="text-sm text-slate-400 mt-0.5 flex flex-wrap gap-3">
+          <span>⏱ ${a.duration} min</span>
+          <span>🔥 ${a.calories} kcal</span>
+          <span>📅 ${a.date}</span>
+        </div>
+        ${a.notes?`<p class="text-xs text-slate-500 mt-1 truncate">${a.notes}</p>`:''}
+      </div>
+      <button onclick="deleteActivity(${a.id})"
+        class="p-2 rounded-lg bg-slate-700 hover:bg-red-900/40 text-slate-400 hover:text-red-400 transition-colors text-sm flex-shrink-0">🗑</button>
+    </div>`).join('');
+}
+
+function setFilter(t) {
+  state.filterType = t;
+  renderActivity();
+}
+
+function deleteActivity(id) {
+  state.activities = state.activities.filter(a=>a.id!==id);
+  renderActivity();
+  toast('Activity deleted');
+}
+
+function openLogModal() {
+  document.getElementById('logModal').classList.remove('hidden');
+  autoCalc();
+}
+
+function autoCalc() {
+  const type     = document.getElementById('logType').value;
+  const dur      = parseFloat(document.getElementById('logDuration').value)||0;
+  const intensity= document.getElementById('logIntensity').value;
+  const cal      = Math.round((MET[type]||5)*70*(dur/60)*(MULT[intensity]||1));
+  document.getElementById('logCalories').value = cal;
+}
+
+function saveActivity() {
+  const type      = document.getElementById('logType').value;
+  const duration  = parseInt(document.getElementById('logDuration').value)||0;
+  const intensity = document.getElementById('logIntensity').value;
+  const calories  = parseInt(document.getElementById('logCalories').value)||0;
+  const notes     = document.getElementById('logNotes').value.trim();
+  if (!duration) return;
+
+  const newId = Math.max(...state.activities.map(a=>a.id),0)+1;
+  state.activities.unshift({id:newId,type,duration,intensity,calories,notes,date:'Just now'});
+
+  // bump goals
+  state.goals.active_minutes += duration;
+  state.goals.calories       += calories;
+  renderGoalRings();
+  renderQuickStats();
+
+  // Update weekly chart data (today = Sun index 6)
+  state.weekly[6].minutes  += duration;
+  state.weekly[6].calories += calories;
+
+  closeModal('logModal');
+  renderActivity();
+  toast(`✓ ${type} logged! +${calories} kcal`);
+}
+
+/* ═══════════════════════════════════════════
+   PLANS PAGE
+═══════════════════════════════════════════ */
+function renderPlans() {
+  document.getElementById('plansList').innerHTML = state.plans.map(p=>`
+    <div class="card">
+      <div class="flex items-start justify-between gap-4">
+        <div class="flex items-start gap-3 min-w-0 flex-1">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 mt-0.5"
+            style="background:rgba(14,165,233,.15)">🏋️</div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 class="font-semibold">${p.name}</h3>
+              ${p.template?'<span class="pill pill-sky">Template</span>':'<span class="pill pill-green">My Plan</span>'}
+            </div>
+            <p class="text-sm text-slate-400 mt-0.5">${p.desc}</p>
+            <p class="text-xs text-slate-500 mt-1">${p.exercises.length} exercises</p>
+          </div>
+        </div>
+        <div class="flex gap-2 flex-shrink-0">
+          <button onclick="viewPlan(${p.id})" class="btn-ghost text-xs px-3 py-1.5">👁 View</button>
+          <button onclick="clonePlanById(${p.id})" class="btn-ghost text-xs px-3 py-1.5">📋 Clone</button>
+          ${!p.template?`<button onclick="deletePlan(${p.id})" class="btn-ghost text-xs px-3 py-1.5 hover:text-red-400">🗑</button>`:''}
+        </div>
+      </div>
+
+      ${state.expandedPlan===p.id ? `
+      <div class="mt-4 border-t border-slate-700 pt-4 space-y-2">
+        ${p.exercises.map((e,i)=>`
+          <div class="flex items-center gap-3 text-sm">
+            <span class="w-6 h-6 bg-slate-700 rounded-full flex items-center justify-center text-xs text-slate-400 flex-shrink-0">${i+1}</span>
+            <span class="flex-1 font-medium">${e.name}</span>
+            <span class="text-slate-400 text-xs">${e.sets} × ${e.reps}</span>
+            <span class="text-slate-500 text-xs">${e.rest} rest</span>
+          </div>`).join('')}
+      </div>` : ''}
+    </div>`).join('');
+}
+
+function viewPlan(id) {
+  const p = state.plans.find(x=>x.id===id);
+  if (!p) return;
+  state.detailPlanId = id;
+  document.getElementById('planDetailName').textContent = p.name;
+  document.getElementById('planDetailExercises').innerHTML = p.exercises.map((e,i)=>`
+    <div class="flex items-center gap-3 text-sm bg-slate-700/40 rounded-lg p-3">
+      <span class="w-6 h-6 bg-slate-600 rounded-full flex items-center justify-center text-xs flex-shrink-0">${i+1}</span>
+      <span class="flex-1 font-medium">${e.name}</span>
+      <span class="text-slate-400">${e.sets} × ${e.reps}</span>
+      <span class="text-xs text-slate-500">${e.rest}</span>
+    </div>`).join('');
+  document.getElementById('planDetailModal').classList.remove('hidden');
+}
+
+function clonePlan() {
+  clonePlanById(state.detailPlanId);
+  closeModal('planDetailModal');
+}
+
+function clonePlanById(id) {
+  const p = state.plans.find(x=>x.id===id);
+  if (!p) return;
+  const newId = Math.max(...state.plans.map(x=>x.id))+1;
+  state.plans.push({...p, id:newId, name:p.name+' (copy)', template:false});
+  renderPlans();
+  toast('Plan cloned!');
+}
+
+function deletePlan(id) {
+  state.plans = state.plans.filter(p=>p.id!==id);
+  renderPlans();
+  toast('Plan deleted');
+}
+
+function openNewPlanModal() {
+  document.getElementById('planName').value = '';
+  document.getElementById('planDesc').value = '';
+  document.getElementById('exerciseRows').innerHTML = '';
+  addExerciseRow();
+  document.getElementById('planModal').classList.remove('hidden');
+}
+
+let exRowCount = 0;
+function addExerciseRow() {
+  exRowCount++;
+  const row = document.createElement('div');
+  row.className = 'grid grid-cols-4 gap-2 items-center';
+  row.id = 'exrow-'+exRowCount;
+  row.innerHTML = `
+    <input class="input col-span-2 text-sm" placeholder="Exercise name" id="exname-${exRowCount}"/>
+    <input class="input text-sm" placeholder="Sets" id="exsets-${exRowCount}" value="3" type="number"/>
+    <input class="input text-sm" placeholder="Reps" id="exreps-${exRowCount}" value="10"/>`;
+  document.getElementById('exerciseRows').appendChild(row);
+}
+
+function savePlan() {
+  const name = document.getElementById('planName').value.trim();
+  const desc = document.getElementById('planDesc').value.trim();
+  if (!name) return alert('Plan name required');
+
+  const rows  = document.getElementById('exerciseRows').children;
+  const exercises = [];
+  for (let el of rows) {
+    const id = el.id.replace('exrow-','');
+    const n  = document.getElementById('exname-'+id)?.value.trim();
+    const s  = document.getElementById('exsets-'+id)?.value||3;
+    const r  = document.getElementById('exreps-'+id)?.value||'10';
+    if (n) exercises.push({name:n, sets:+s, reps:r, rest:'60s'});
+  }
+
+  const newId = Math.max(...state.plans.map(p=>p.id))+1;
+  state.plans.push({id:newId, name, desc, template:false, exercises});
+  closeModal('planModal');
+  renderPlans();
+  toast('Plan created!');
+}
+
+/* ═══════════════════════════════════════════
+   SCHEDULE PAGE
+═══════════════════════════════════════════ */
+const DAYS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+
+function renderSchedule() {
+  const today = new Date();
+  const dow   = today.getDay(); // 0=Sun
+  const mon   = new Date(today);
+  mon.setDate(today.getDate() - ((dow+6)%7) + state.weekOffset*7);
+
+  const dates = DAYS.map((_,i)=>{ const d=new Date(mon); d.setDate(mon.getDate()+i); return d; });
+  const todayStr = new Date().toDateString();
+
+  document.getElementById('weekLabel').textContent =
+    `${dates[0].toLocaleDateString('en-US',{month:'short',day:'numeric'})} – ${dates[6].toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}`;
+
+  document.getElementById('thisWeekBtn').style.background = state.weekOffset===0 ? '#10b981' : '';
+  document.getElementById('thisWeekBtn').style.color      = state.weekOffset===0 ? '#fff'    : '';
+
+  document.getElementById('scheduleGrid').innerHTML = DAYS.map((day,i)=>{
+    const isToday = dates[i].toDateString() === todayStr;
+    const entry   = state.schedule[day];
+    const statusColor = {completed:'#10b981', missed:'#ef4444', upcoming:'#0ea5e9'};
+    const statusIcon  = {completed:'✅', missed:'❌', upcoming:'🔵'};
+
+    return `
+    <div>
+      <div class="text-center text-xs font-bold uppercase tracking-wide mb-1 ${isToday?'text-emerald-400':'text-slate-500'}">${day}</div>
+      <div class="text-center text-sm font-medium mb-2 ${isToday?'text-white':'text-slate-400'}">${dates[i].getDate()}</div>
+      <div class="rounded-xl border min-h-[90px] transition-all ${isToday?'border-emerald-500/50':'border-slate-700'} ${entry?.plan?'bg-slate-800':'bg-slate-800/40'}">
+        ${entry?.plan ? `
+          <div class="p-2 h-full flex flex-col justify-between">
+            <div>
+              <div class="text-[10px] font-bold mb-1" style="color:${statusColor[entry.status]}">${statusIcon[entry.status]} ${entry.status}</div>
+              <p class="text-xs text-white font-medium leading-tight">${entry.plan}</p>
+            </div>
+            ${entry.status==='upcoming' ? `
+            <div class="flex gap-1 mt-2">
+              <button onclick="markSchedule('${day}','completed')" title="Complete"
+                class="flex-1 py-0.5 rounded text-[9px] font-bold" style="background:rgba(16,185,129,.2);color:#10b981">✓</button>
+              <button onclick="markSchedule('${day}','missed')" title="Missed"
+                class="flex-1 py-0.5 rounded text-[9px] font-bold" style="background:rgba(239,68,68,.2);color:#f87171">✗</button>
+            </div>` : ''}
+          </div>` : `
+          <button onclick="assignWorkout('${day}')"
+            class="w-full h-full flex items-center justify-center text-slate-600 hover:text-slate-400 hover:bg-slate-700/50 rounded-xl transition-colors min-h-[90px] text-xl">
+            +
+          </button>`}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function markSchedule(day, status) {
+  state.schedule[day].status = status;
+  if (status === 'completed') {
+    state.goals.active_minutes += 45;
+    state.goals.calories       += 280;
+    renderGoalRings();
+    renderQuickStats();
+    toast('Workout completed! Goals updated ✓');
+  } else {
+    toast('Marked as missed');
+  }
+  renderSchedule();
+}
+
+function assignWorkout(day) {
+  const names = state.plans.map(p=>p.name);
+  const choice = prompt('Assign workout to '+day+':\n'+names.map((n,i)=>`${i+1}. ${n}`).join('\n')+'\n\nEnter number:');
+  const idx = parseInt(choice)-1;
+  if (idx>=0 && idx<names.length) {
+    state.schedule[day] = {plan:names[idx], status:'upcoming'};
+    renderSchedule();
+    toast(`${names[idx]} assigned to ${day}`);
+  }
+}
+
+function changeWeek(offset) {
+  if (offset === 0) state.weekOffset = 0;
+  else state.weekOffset += offset;
+  renderSchedule();
+}
+
+/* ═══════════════════════════════════════════
+   WORKOUT START
+═══════════════════════════════════════════ */
+function startWorkout() {
+  state.goals.active_minutes += 50;
+  state.goals.calories       += 280;
+  state.activities.unshift({
+    id: Math.max(...state.activities.map(a=>a.id))+1,
+    type:'Strength Training', duration:50, intensity:'Medium',
+    calories:280, notes:'Completed: 3-Day Full Body', date:'Just now'
+  });
+  renderGoalRings();
+  renderQuickStats();
+  toast('🎉 Workout logged! +280 kcal, +50 min');
+}
+
+/* ═══════════════════════════════════════════
+   HELPERS
+═══════════════════════════════════════════ */
+function closeModal(id) {
+  document.getElementById(id).classList.add('hidden');
+}
+
+let toastTimer;
+function toast(msg) {
+  const el  = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  el.classList.remove('hidden');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>el.classList.add('hidden'), 2800);
+}
+
+/* ═══════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════ */
+(function init() {
+  const h = new Date().getHours();
+  document.getElementById('greetingText').textContent =
+    `Good ${h<12?'morning':h<17?'afternoon':'evening'}, Alex 👋`;
+  document.getElementById('dateText').textContent =
+    new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+
+  renderGoalRings();
+  renderQuickStats();
+  setTimeout(renderMiniChart, 100);
+})();
+</script>
+</body>
+</html>
