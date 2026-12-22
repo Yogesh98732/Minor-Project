@@ -1,7 +1,7 @@
 {
-  "name": "fitsync",
+  "name": "Fitness_Stage",
   "version": "1.0.0",
-  "description": "FitSync – Full-stack fitness tracking app",
+  "description": "Fitness_Stage – Full-stack fitness tracking app",
   "scripts": {
     "dev": "concurrently \"npm run dev:server\" \"npm run dev:client\"",
     "dev:server": "npm run dev --prefix server",

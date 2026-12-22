@@ -2,15 +2,15 @@ import 'dotenv/config';
 import bcrypt from 'bcryptjs';
 import db from './db.js';
 
-console.log('🌱 Seeding FitSync database...\n');
+console.log('🌱 Seeding Fitness_Stage database...\n');
 
 // ── Wipe demo data
-db.prepare("DELETE FROM users WHERE email = 'demo@fitsync.app'").run();
+db.prepare("DELETE FROM users WHERE email = 'demo@Fitness_Stage.app'").run();
 
 // ── Demo user
 const hash = bcrypt.hashSync('demo1234', 10);
 const { lastInsertRowid: userId } = db.prepare(
-  "INSERT INTO users (name, email, password) VALUES ('Alex Demo', 'demo@fitsync.app', ?)"
+  "INSERT INTO users (name, email, password) VALUES ('Alex Demo', 'demo@Fitness_Stage.app', ?)"
 ).run(hash);
 
 // ── 3 Workout Plans ───────────────────────────────────────────
@@ -137,7 +137,7 @@ for (let offset = -dow + 1; offset <= 7 - dow; offset++) {
   insertSchedule.run(userId, planIds[planIndex], dateStr, status);
 }
 
-console.log('✅ Demo account created: demo@fitsync.app / demo1234');
+console.log('✅ Demo account created: demo@Fitness_Stage.app / demo1234');
 console.log(`   User ID: ${userId}`);
 console.log(`   Plans: ${planIds.join(', ')}`);
 console.log('\n🎉 Seeding complete!\n');

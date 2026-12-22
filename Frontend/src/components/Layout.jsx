@@ -32,7 +32,7 @@ export default function Layout() {
           </div>
           <div>
             <span className="font-bold text-lg tracking-tight text-white block leading-none">
-              FitSync
+              Fitness_Stage
             </span>
             <span className="text-[10px] font-medium uppercase tracking-widest text-emerald-400">
               Pro Tracker
@@ -104,7 +104,7 @@ export default function Layout() {
             <div className="w-8 h-8 bg-gradient-to-tr from-emerald-500 to-sky-500 rounded-xl flex items-center justify-center shadow-md shadow-emerald-500/20">
               <Zap size={15} className="text-slate-950 fill-slate-950" />
             </div>
-            <span className="font-bold text-base tracking-tight text-white">FitSync</span>
+            <span className="font-bold text-base tracking-tight text-white">Fitness_Stage</span>
           </div>
 
           <div className="flex items-center gap-3">

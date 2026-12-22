@@ -94,7 +94,7 @@ router.post('/demo', async (req, res) => {
   console.log('[auth/demo] fetching demo account…');
   try {
     const [rows] = await db.query(
-      "SELECT id, name, email FROM users WHERE email = 'demo@fitsync.app'"
+      "SELECT id, name, email FROM users WHERE email = 'demo@Fitness_Stage.app'"
     );
     if (rows.length === 0)
       return res.status(404).json({

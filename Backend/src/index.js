@@ -40,6 +40,6 @@ app.use((err, req, res, next) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`\n🏋️  FitSync API → http://localhost:${PORT}`);
+  console.log(`\n🏋️  Fitness_Stage API → http://localhost:${PORT}`);
   console.log(`   DB: ${process.env.DB_USER}@${process.env.DB_HOST}/${process.env.DB_NAME}\n`);
 });

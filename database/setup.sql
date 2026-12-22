@@ -1,14 +1,14 @@
 -- ============================================================
---  FitSync Database Setup
+--  Fitness Stage Database Setup
 --  Run this in MySQL Workbench or via mysql CLI
 -- ============================================================
 
 -- 1. Create the database
-CREATE DATABASE IF NOT EXISTS fitsync
+CREATE DATABASE IF NOT EXISTS Fitness_Stage
   CHARACTER SET utf8mb4
   COLLATE utf8mb4_unicode_ci;
 
-USE fitsync;
+USE Fitness_Stage;
 
 -- ============================================================
 --  USERS TABLE  (login / register)
@@ -112,4 +112,4 @@ CREATE TABLE IF NOT EXISTS schedule (
 --  VERIFY  — show all tables
 -- ============================================================
 SHOW TABLES;
-SELECT 'FitSync database setup complete!' AS status;
+SELECT 'Fitness Stage database setup complete!' AS status;

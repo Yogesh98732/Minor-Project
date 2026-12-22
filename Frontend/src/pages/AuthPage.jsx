@@ -80,7 +80,7 @@ export default function AuthPage() {
           <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-tr from-emerald-500 to-sky-500 rounded-2xl mb-4 shadow-xl shadow-emerald-500/20">
             <Zap size={30} className="text-slate-950 fill-slate-950" />
           </div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-white">FitSync</h1>
+          <h1 className="text-3xl font-extrabold tracking-tight text-white">Fitness_Stage</h1>
           <p className="text-slate-400 text-sm mt-1.5">
             Track workouts, crush daily goals &amp; stay consistent
           </p>

@@ -19,7 +19,7 @@ function BrandedLoader() {
         </div>
       </div>
       <div className="text-center">
-        <p className="text-sm font-semibold tracking-wide text-slate-200">FitSync</p>
+        <p className="text-sm font-semibold tracking-wide text-slate-200">Fitness_Stage</p>
         <p className="text-xs text-slate-500 mt-0.5">Syncing your workspace…</p>
       </div>
     </div>

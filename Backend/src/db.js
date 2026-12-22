@@ -11,7 +11,7 @@ const pool = mysql.createPool({
   port:               parseInt(envVal('DB_PORT'))  || 3306,
   user:               envVal('DB_USER')            || 'root',
   password:           envVal('DB_PASSWORD')        || '',
-  database:           envVal('DB_NAME')            || 'fitsync',
+  database:           envVal('DB_NAME')            || 'Fitness_Stage',
   waitForConnections: true,
   connectionLimit:    10,
   timezone:           'Z',
@@ -25,13 +25,13 @@ async function verifyConnection() {
   let conn;
   try {
     conn = await pool.getConnection();
-    console.log(`✅ MySQL connected → ${envVal('DB_NAME') || 'fitsync'}`);
+    console.log(`✅ MySQL connected → ${envVal('DB_NAME') || 'Fitness_Stage'}`);
 
     // Check required tables exist
     const [tables] = await conn.query(
       `SELECT table_name FROM information_schema.tables
        WHERE table_schema = ? AND table_name IN ('users','activities','daily_goals','workout_plans','exercises','schedule')`,
-      [envVal('DB_NAME') || 'fitsync']
+      [envVal('DB_NAME') || 'Fitness_Stage']
     );
     const found = tables.map(t => t.table_name || t.TABLE_NAME);
     const required = ['users', 'activities', 'daily_goals', 'workout_plans', 'exercises', 'schedule'];
@@ -39,7 +39,7 @@ async function verifyConnection() {
 
     if (missing.length > 0) {
       console.error('❌ Missing tables:', missing.join(', '));
-      console.error('   Open MySQL Workbench and run:  fitsync/database/setup.sql');
+      console.error('   Open MySQL Workbench and run:  Fitness_Stage/database/setup.sql');
       process.exit(1);
     }
     console.log(`   Tables verified: ${found.join(', ')}`);

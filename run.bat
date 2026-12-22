@@ -1,10 +1,10 @@
 @echo off
-title FitSync - Starting...
+title Fitness_Stage - Starting...
 color 0A
 
 echo.
 echo  ========================================
-echo   FitSync - Fitness Tracker App
+echo   Fitness_Stage - Fitness Tracker App
 echo  ========================================
 echo.
 
@@ -54,14 +54,14 @@ if not exist "client\node_modules\vite" (
 
 echo.
 echo  ========================================
-echo   Starting FitSync...
+echo   Starting Fitness_Stage...
 echo  ========================================
 echo.
 echo  Backend  : http://localhost:4000
 echo  Frontend : http://localhost:5173
 echo.
 echo  Login with:
-echo    Email   : demo@fitsync.app
+echo    Email   : demo@Fitness_Stage.app
 echo    Password: demo1234
 echo.
 echo  (Make sure you ran database\setup.sql

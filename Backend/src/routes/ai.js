@@ -51,7 +51,7 @@ async function getUserFitnessContext(userId) {
       parts.push(`User's Saved Plans: ${plans.map((p) => p.name).join(', ')}.`);
     }
 
-    return parts.length ? `\n\n[User's Live FitSync Data]\n${parts.join('\n')}` : '';
+    return parts.length ? `\n\n[User's Live Fitness_Stage Data]\n${parts.join('\n')}` : '';
   } catch (dbErr) {
     console.warn('AI context lookup skipped:', dbErr.message);
     return '';
@@ -97,10 +97,10 @@ router.post('/chat', async (req, res) => {
       contents: fullPrompt,
       config: {
         temperature: 0.7,
-        systemInstruction: `You are FitSync AI, an expert personal fitness, workout programming, and Indian/global nutrition coach built into the FitSync tracking app.
+        systemInstruction: `You are Fitness_Stage AI, an expert personal fitness, workout programming, and Indian/global nutrition coach built into the Fitness_Stage tracking app.
 ${languageInstruction}
 Rules:
-- Tailor your advice directly to the user's specific question and their live FitSync metrics if provided below.
+- Tailor your advice directly to the user's specific question and their live Fitness_Stage metrics if provided below.
 - Give practical, actionable Indian-friendly food options (e.g., paneer, eggs, dal, curd, soya chunks, chicken, bananas, oats) when asked about diet/nutrition, alongside general options.
 - Format cleanly with short bullet points and bold key numbers. Keep responses concise (under 200 words) unless the user asks for a full multi-day plan.${liveContext}`,
       },

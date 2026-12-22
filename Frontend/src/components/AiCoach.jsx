@@ -20,8 +20,8 @@ const PROMPTS_BY_LANG = {
 };
 
 const WELCOME_BY_LANG = {
-  en: 'Hey! I’m FitSync AI ⚡ Powered by Gemini and connected to your live fitness data. Ask me anything about workouts, post-workout meals, or your daily goals!',
-  hi: 'नमस्ते! मैं FitSync AI हूँ ⚡ मैं आपके फिटनेस डेटा से जुड़ा हूँ। मुझसे वर्कआउट, डाइट, या अपने डेली गोल्स के बारे में कोई भी सवाल पूछें!',
+  en: 'Hey! I’m Fitness_Stage AI ⚡ Powered by Gemini and connected to your live fitness data. Ask me anything about workouts, post-workout meals, or your daily goals!',
+  hi: 'नमस्ते! मैं Fitness_Stage AI हूँ ⚡ मैं आपके फिटनेस डेटा से जुड़ा हूँ। मुझसे वर्कआउट, डाइट, या अपने डेली गोल्स के बारे में कोई भी सवाल पूछें!',
 };
 
 export default function AiCoach() {
@@ -85,7 +85,7 @@ export default function AiCoach() {
         {
           role: 'assistant',
           isError: true,
-          text: `⚠️ ${err?.message || 'Unable to reach FitSync AI backend.'}\n\nMake sure your backend server was restarted after adding GEMINI_API_KEY to server/.env.`,
+          text: `⚠️ ${err?.message || 'Unable to reach Fitness_Stage AI backend.'}\n\nMake sure your backend server was restarted after adding GEMINI_API_KEY to server/.env.`,
         },
       ]);
     } finally {
@@ -106,7 +106,7 @@ export default function AiCoach() {
       <button
         type="button"
         onClick={() => setOpen(o => !o)}
-        aria-label="Open FitSync AI Coach"
+        aria-label="Open Fitness_Stage AI Coach"
         className={`fixed right-4 bottom-24 md:right-7 md:bottom-7 z-40 group flex items-center gap-2.5 rounded-2xl p-3.5 md:px-4 md:py-3 font-semibold text-sm transition-all duration-300 shadow-2xl ${
           open
             ? 'bg-slate-800 text-slate-200 border border-slate-700'
@@ -138,7 +138,7 @@ export default function AiCoach() {
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5">
-                    <h3 className="text-sm font-bold text-white leading-none">FitSync AI</h3>
+                    <h3 className="text-sm font-bold text-white leading-none">Fitness_Stage AI</h3>
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                   </div>
                   <p className="text-[11px] text-slate-400 mt-0.5 truncate">

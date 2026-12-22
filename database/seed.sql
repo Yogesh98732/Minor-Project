@@ -1,17 +1,17 @@
 -- ============================================================
---  FitSync Demo Seed Data
+--  Fitness Stage Demo Seed Data
 --  Run AFTER setup.sql
---  Demo login: demo@fitsync.app / demo1234
+--  Demo login: demo@fitnessstage.app / demo1234
 -- ============================================================
 
-USE fitsync;
+USE Fitness_Stage;
 
 -- Remove old demo data if re-seeding
-DELETE FROM users WHERE email = 'demo@fitsync.app';
+DELETE FROM users WHERE email = 'demo@fitnessstage.app';
 
 -- ── Demo user (password = "demo1234" bcrypt hash) ─────────────
 INSERT INTO users (name, email, password) VALUES
-  ('Alex Demo', 'demo@fitsync.app',
+  ('Alex Demo', 'demo@fitnessstage.app',
    '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lHuu');
 
 -- capture the new ID
@@ -101,4 +101,4 @@ SELECT 'daily_goals',         COUNT(*)           FROM daily_goals
 UNION ALL
 SELECT 'schedule',            COUNT(*)           FROM schedule;
 
-SELECT 'Seed complete — login: demo@fitsync.app / demo1234' AS result;
+SELECT 'Seed complete — login: demo@fitnessstage.app / demo1234' AS result;
